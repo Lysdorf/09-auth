@@ -1,5 +1,6 @@
 import Link from "next/link";
 import css from "./Header.module.css";
+import AuthNavigation from "../AuthNavigation/AuthNavigation";
 
 export default function Header() {
   return (
@@ -11,6 +12,7 @@ export default function Header() {
       <nav className={css.navigation}>
         <Link href="/">Home</Link>
         <Link href="/notes/filter/all">Notes</Link>
+        <ul className={css.navigationList}><AuthNavigation /></ul>
       </nav>
     </header>
   );

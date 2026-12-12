@@ -1,6 +1,10 @@
-import { QueryClient, HydrationBoundary, dehydrate } from "@tanstack/react-query";
+import {
+  HydrationBoundary,
+  QueryClient,
+  dehydrate,
+} from "@tanstack/react-query";
 
-import { fetchNoteById } from "@/lib/api";
+import { fetchNoteById } from "@/lib/api/serverApi";
 import NotePreviewClient from "./NotePreview.client";
 
 interface NotePageProps {
@@ -16,7 +20,9 @@ export default async function ModalNoteDetail({ params }: NotePageProps) {
     queryFn: () => fetchNoteById(id),
   });
 
-  return (<HydrationBoundary state={dehydrate(queryClient)}>
-    <NotePreviewClient id={id}/>
-  </HydrationBoundary>);
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <NotePreviewClient id={id} />
+    </HydrationBoundary>
+  );
 }

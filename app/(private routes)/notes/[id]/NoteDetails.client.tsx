@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 
-import { fetchNoteById } from "../../../lib/api";
+import { fetchNoteById } from "@/lib/api/clientApi";
 
 interface NoteDetailsProps {
   id: string;
