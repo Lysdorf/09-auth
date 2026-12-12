@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { parseSetCookie } from "cookie";
 import { checkSession } from "./lib/api/serverApi";
 
@@ -11,9 +12,10 @@ export async function proxy(request: NextRequest) {
   const isPublic = publicRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
   if (!isPrivate && !isPublic) return NextResponse.next();
 
-  const cookie = request.headers.get("cookie") ?? "";
-  const accessToken = request.cookies.get("accessToken")?.value;
-  const refreshToken = request.cookies.get("refreshToken")?.value;
+  const cookieStore = await cookies();
+  const cookie = cookieStore.toString();
+  const accessToken = cookieStore.get("accessToken")?.value;
+  const refreshToken = cookieStore.get("refreshToken")?.value;
   let isAuthenticated = Boolean(accessToken);
   let refreshedCookies: string[] = [];
 
