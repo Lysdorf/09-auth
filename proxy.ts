@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseSetCookie } from "cookie";
 import { checkSession } from "./lib/api/serverApi";
 
 const privateRoutes = ["/profile", "/notes"];
@@ -14,14 +15,29 @@ export async function proxy(request: NextRequest) {
   const accessToken = request.cookies.get("accessToken")?.value;
   const refreshToken = request.cookies.get("refreshToken")?.value;
   let isAuthenticated = Boolean(accessToken);
+  let refreshedCookies: string[] = [];
 
   if (!isAuthenticated && refreshToken) {
-    try { isAuthenticated = (await checkSession(cookie)).success; } catch { isAuthenticated = false; }
+    try {
+      const sessionResponse = await checkSession(cookie);
+      isAuthenticated = sessionResponse.data.success;
+      const setCookie = sessionResponse.headers["set-cookie"];
+      refreshedCookies = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
+    } catch { isAuthenticated = false; }
   }
 
-  if (isPrivate && !isAuthenticated) return NextResponse.redirect(new URL("/sign-in", request.url));
-  if (isPublic && isAuthenticated) return NextResponse.redirect(new URL("/profile", request.url));
-  return NextResponse.next();
+  const response = isPrivate && !isAuthenticated
+    ? NextResponse.redirect(new URL("/sign-in", request.url))
+    : isPublic && isAuthenticated
+      ? NextResponse.redirect(new URL("/", request.url))
+      : NextResponse.next();
+
+  for (const cookieString of refreshedCookies) {
+    const parsed = parseSetCookie(cookieString);
+    if (parsed.value) response.cookies.set(parsed.name, parsed.value, parsed);
+  }
+
+  return response;
 }
 
 export const config = { matcher: ["/profile/:path*", "/notes/:path*", "/sign-in", "/sign-up"] };
